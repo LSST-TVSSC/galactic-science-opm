@@ -9,12 +9,25 @@ from custom_code.photometry.PhotometryApiClient import (
 
 
 class AlercePhotometryClient(PhotometryApiClient):
+    def guess_survey(self, name):
+        if "ztf" in name.lower():
+            return "ztf"
+        return None
+
     def fetch_photometry_for_targets(self, targets, survey):
         results = []
         alerce = Alerce()
         filter_definition = {1: "ZTF_g", 2: "ZTF_r", 3: "ZTF_i"}
         for target in targets:
             ALERCE_name = target.name
+            possible_survey = survey
+            if survey is None:
+                possible_survey = self.guess_survey(ALERCE_name)
+
+            if possible_survey is None:
+                print(f"Could not determine survey for target {ALERCE_name}. Skipping")
+                continue
+
             try:
                 detections_photometry = alerce.query_detections(
                     ALERCE_name, format="pandas", survey=survey
