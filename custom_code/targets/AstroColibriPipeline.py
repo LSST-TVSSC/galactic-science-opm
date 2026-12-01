@@ -32,7 +32,6 @@ class AstroColibriPipeline:
         CLASS_NAMES = class_names
         DAYS = since_n_days
 
-        # get target candidates for all classes (currently probably Microlensing and CV/Nova)
         target_candidates = []
         for class_name in CLASS_NAMES:
             target_candidates_for_class, error = (
@@ -53,19 +52,16 @@ class AstroColibriPipeline:
                 target_candidates += target_candidates_for_class
         self.logger("success", f"Found {len(target_candidates)} potential targets.")
 
-        # create targets from candidates
-        all_targets, new_targets = self.target_creator.create_targets_from_candidates(
+        _all_targets, new_targets = self.target_creator.create_targets_from_candidates(
             target_candidates
         )
         self.logger("success", f"{len(new_targets)} targets created.")
 
         if new_targets:
-            # make new targets public
             self.logger("success", "Changing targets to public...")
             self.target_creator.make_targets_public(new_targets)
             self.logger("success", "Targets are now public.")
 
-            # fetch and update glade info
             self.logger("success", "Fetching glade info...")
             glade_info = self.glade_api_client.check_glade_plus_for_targets(new_targets)
 
@@ -75,7 +71,6 @@ class AstroColibriPipeline:
                 self.target_creator.update_known_extragalactic(new_targets, glade_info)
                 self.logger("success", "Targets received glade info.")
 
-            # fetch and update expected visits for new targets
             visits_info = self.visits_api_client.get_expected_visits_for_targets(
                 new_targets
             )
@@ -83,7 +78,6 @@ class AstroColibriPipeline:
             self.target_creator.update_expected_visits(new_targets, visits_info)
             self.logger("success", "Targets received expected visits info.")
 
-            # fetch and update known_variability
             self.logger("success", "Fetching variability flags...")
             variability_info = (
                 self.variability_api_client.get_variability_info_for_targets(
@@ -100,11 +94,6 @@ class AstroColibriPipeline:
 
         targets_needing_photometry = new_targets
 
-        # @todo: add flag again
-        if True:
-            targets_needing_photometry = all_targets
-
-        # fetch photometry for relevant targets
         if targets_needing_photometry:
             self.logger("success", "Fetching photometry...")
             photometry_data, error = (
