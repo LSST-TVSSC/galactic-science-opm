@@ -60,7 +60,7 @@ class MockTargetApiClient(TargetApiClient):
                     "survey": "ztf",
                 }
             ]
-        return target_candidates
+        return target_candidates, None
 
 
 class MockGladeApiClient(ExtragalacticInfoApi):
@@ -182,7 +182,7 @@ class MockPhotometryApiClient(PhotometryApiClient):
             result = [t for t in PHOTOMETRY_CANDIDATES if t.location == target.name]
             if len(result) > 0:
                 results.append(result[0])
-        return results
+        return results, None
 
 
 class TestTargetCreationPipeline(TransactionTestCase):

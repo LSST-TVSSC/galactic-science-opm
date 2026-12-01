@@ -34,14 +34,17 @@ class TestAlerceApiClient(TransactionTestCase):
 
             alerce_api_client = AlerceApiClient()
             # WHEN the testee is called
-            actual_result = alerce_api_client.fetch_potential_targets(
-                survey=SURVEY,
-                class_name=CLASS_NAME,
-                since_n_days=DAYS,
-                start_date=START_DATE,
+            actual_result_results, actual_result_error = (
+                alerce_api_client.fetch_potential_targets(
+                    survey=SURVEY,
+                    class_name=CLASS_NAME,
+                    since_n_days=DAYS,
+                    start_date=START_DATE,
+                )
             )
             # THEN the results should match the expected results
-            self.assertEqual(actual_result, EXPECTED_DATA)
+            self.assertEqual(actual_result_results, EXPECTED_DATA)
+            self.assertIsNone(actual_result_error)
             # AND the third party API should be called correctly
             self.assertEqual(len(instance.query_objects.call_args_list), PAGES + 1)
             for i, call_args in enumerate(instance.query_objects.call_args_list):
@@ -77,14 +80,17 @@ class TestAlerceApiClient(TransactionTestCase):
             alerce_api_client = AlerceApiClient()
 
             # WHEN testee is called
-            actual_result = alerce_api_client.fetch_potential_targets(
-                survey=SURVEY,
-                class_name=CLASS_NAME,
-                since_n_days=DAYS,
-                start_date=START_DATE,
+            actual_result_results, actual_result_error = (
+                alerce_api_client.fetch_potential_targets(
+                    survey=SURVEY,
+                    class_name=CLASS_NAME,
+                    since_n_days=DAYS,
+                    start_date=START_DATE,
+                )
             )
             # THEN the correct results should be returned
-            self.assertEqual(actual_result, [])
+            self.assertEqual(actual_result_results, [])
+            self.assertIsNone(actual_result_error)
             # AND the third party API should be called correctly
             for i, call_args in enumerate(instance.query_objects.call_args_list):
                 self.assertEqual(
@@ -119,13 +125,16 @@ class TestAlerceApiClient(TransactionTestCase):
             # GIVEN a testee
             alerce_api_client = AlerceApiClient()
             # WHEN testee is called with no date
-            actual_result = alerce_api_client.fetch_potential_targets(
-                survey=SURVEY,
-                class_name=CLASS_NAME,
-                since_n_days=DAYS,
-                start_date=START_DATE,
+            actual_result_results, actual_result_error = (
+                alerce_api_client.fetch_potential_targets(
+                    survey=SURVEY,
+                    class_name=CLASS_NAME,
+                    since_n_days=DAYS,
+                    start_date=START_DATE,
+                )
             )
-            self.assertEqual(actual_result, [])
+            self.assertEqual(actual_result_results, [])
+            self.assertIsNone(actual_result_error)
             now = int(Time.now().mjd)
             for i, call_args in enumerate(instance.query_objects.call_args_list):
                 self.assertEqual(
