@@ -1,7 +1,7 @@
 import datetime
 from unittest import mock
 
-from astropy.time import TimezoneInfo
+from astropy.time import Time, TimezoneInfo
 from django.db import IntegrityError
 from django.test import TransactionTestCase
 from tom_dataproducts.models import PhotometryReducedDatum
@@ -236,3 +236,78 @@ class TestPhotometryCreator(TransactionTestCase):
             # AND no errors should be logged, since IntegrityError regarding
             # unique_photometry are ok.
             self.assertEqual(len(errors), 0)
+
+    def test_should_ignore_validation_error_for_phot(self):
+        now = Time(61300.0, format="mjd", scale="utc")
+        timestamp = now.to_datetime(timezone=TimezoneInfo())
+
+        # GIVEN a photometry candidate that matches an existing
+        # candidate in all fields and except the error value
+        # AND a unique one
+        PHOTOMETRY_CANDIDATES = [
+            PhotometryCandidate(
+                20.309108461379605,
+                "ZTF_g",
+                0.16643242359717245,
+                "ZTF21abasvhl",
+                timestamp,
+                "ALERCE",
+            ),
+            PhotometryCandidate(
+                21.309108461379605,
+                "ZTF_g",
+                0.46643242359717245,
+                "ZTF21abasvhl",
+                timestamp,
+                "ALERCE",
+            ),
+        ]
+
+        # AND and existing instance of PhotometryReducedDatum with identical
+        # values except for the error value
+        target_ZTF21abasvhl = Target.objects.create(name="ZTF21abasvhl")
+        _existing_phot_with_same_fields_but_different_error = (
+            PhotometryReducedDatum.objects.create(
+                brightness=20.309108461379605,
+                bandpass="ZTF_g",
+                brightness_error=0.26643242359717245,
+                source_location="ZTF21abasvhl",
+                timestamp=timestamp,
+                source_name="ALERCE",
+                target=target_ZTF21abasvhl,
+            )
+        )
+        EXPECTED_DATUMS = [
+            PhotometryReducedDatum(
+                brightness=21.309108461379605,
+                bandpass="ZTF_g",
+                brightness_error=0.46643242359717245,
+                source_location="ZTF21abasvhl",
+                timestamp=timestamp,
+                source_name="ALERCE",
+                target=target_ZTF21abasvhl,
+            ),
+        ]
+        photometry_creator = PhotometryCreator()
+        # WHEN testee is called
+        errors, results = photometry_creator.create_photometry_for_targets(
+            PHOTOMETRY_CANDIDATES
+        )
+
+        PHOT_FIELDS = [
+            "brightness",
+            "bandpass",
+            "brightness_error",
+            "source_location",
+            "timestamp",
+            "source_name",
+            # "target", # mkistner: it seems tomtk uses BaseTarget here, not Target
+        ]
+
+        # THEN all PhotometryReducedDatum instances should be created
+        assert_instances_match(EXPECTED_DATUMS, results, PHOT_FIELDS, "timestamp")
+        for e in EXPECTED_DATUMS:
+            self.assertEqual(e.target.name, target_ZTF21abasvhl.name)
+        # AND no errors should be logged, since ValidationError regarding
+        # existing photometry are ok.
+        self.assertEqual(len(errors), 0)

@@ -45,6 +45,10 @@ class AlerceZtfLightcurvesPipeline:
                     start_date=START_DATE,
                 )
             )
+            self.logger(
+                "success",
+                f"Found {len(target_candidates_for_class)} candidates for class {class_name}",
+            )
             if error is not None:
                 self.logger(
                     "error",
@@ -53,7 +57,9 @@ class AlerceZtfLightcurvesPipeline:
                 self.logger("error", str(error))
             else:
                 target_candidates += target_candidates_for_class
-        self.logger("success", f"Found {len(target_candidates)} potential targets.")
+        self.logger(
+            "success", f"Found {len(target_candidates)} potential targets in total."
+        )
 
         # create targets from candidates
         all_targets, new_targets = self.target_creator.create_targets_from_candidates(
