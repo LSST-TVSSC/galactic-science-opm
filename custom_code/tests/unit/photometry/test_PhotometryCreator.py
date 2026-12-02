@@ -293,7 +293,6 @@ class TestPhotometryCreator(TransactionTestCase):
         errors, results = photometry_creator.create_photometry_for_targets(
             PHOTOMETRY_CANDIDATES
         )
-        print(errors)
 
         PHOT_FIELDS = [
             "brightness",
