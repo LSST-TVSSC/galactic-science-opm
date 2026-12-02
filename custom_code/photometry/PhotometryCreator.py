@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from tom_alerts.alerts import Target
 from tom_dataproducts.models import PhotometryReducedDatum
@@ -22,6 +23,13 @@ class PhotometryCreator:
                 createds.append(datum)
             except IntegrityError as e:
                 if "unique_photometry" in str(e):
+                    pass
+            except ValidationError as e:
+                if (
+                    "Photometry reduced datum with this Target, Bandpass, Timestamp, Brightness, "
+                    + "Instrument and Reduction version already exists.'"
+                    in str(e)
+                ):
                     pass
 
             except Exception as e:

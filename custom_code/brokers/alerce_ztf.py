@@ -6,7 +6,7 @@ from astropy.coordinates import SkyCoord
 from astropy.time import Time, TimezoneInfo
 from django import forms
 from django.apps import apps
-from django.core.exceptions import MultipleObjectsReturned
+from django.core.exceptions import MultipleObjectsReturned, ValidationError
 from django.db import IntegrityError, transaction
 from tom_alerts.alerts import GenericBroker, GenericQueryForm
 from tom_dataproducts.models import PhotometryReducedDatum
@@ -287,6 +287,13 @@ class ALERCEBroker(GenericBroker):
                     if "unique_photometry" in str(e):
                         pass
 
+                except ValidationError as e:
+                    if (
+                        "Photometry reduced datum with this Target, Bandpass, Timestamp, Brightness, "
+                        + "Instrument and Reduction version already exists.'"
+                        in str(e)
+                    ):
+                        pass
                 except MultipleObjectsReturned:
                     print(
                         "ALERCE HARVESTER: Found duplicated data for event "
@@ -328,6 +335,13 @@ class ALERCEBroker(GenericBroker):
                             "ANTARES HARVESTER: Encountered exception during photometry ingest for target"
                         )
                         print(e)
+                except ValidationError as e:
+                    if (
+                        "Photometry reduced datum with this Target, Bandpass, Timestamp, Brightness, "
+                        + "Instrument and Reduction version already exists.'"
+                        in str(e)
+                    ):
+                        pass
                 except MultipleObjectsReturned:
                     print(
                         "ALERCE HARVESTER: Found duplicated data for event "
