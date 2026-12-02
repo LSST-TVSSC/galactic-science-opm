@@ -37,6 +37,12 @@ log-e2e:
 run-unittest:
   docker compose exec galactic-science-opm  coverage run -m pytest custom_code/tests/unit/
 
+run-unittest-astrocolibri:
+  docker compose exec galactic-science-opm  coverage run -m pytest custom_code/tests/unit/targets/test_astro_colibri_api_client.py
+
+run-unittest-alerce-phot-client:
+  docker compose exec galactic-science-opm  coverage run -m pytest custom_code/tests/unit/photometry/test_AlercePhotometryClient.py
+
 show-total-coverage-as-html:
   docker compose exec galactic-science-opm coverage html
   open ./htmlcov/index.html
