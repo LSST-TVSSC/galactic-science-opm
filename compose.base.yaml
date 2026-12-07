@@ -21,6 +21,7 @@ services:
       E2E: 0
       LOCAL: 0
       GIT_COMMIT: ${GIT_COMMIT:-n.a.}
+      ASTROCOLIBRI_SECRET: ${ASTROCOLIBRI_SECRET}
     command: /galactic_science_opm/entrypoint.sh
     stop_grace_period: 1s
 

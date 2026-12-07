@@ -44,6 +44,7 @@ CSRF_TRUSTED_ORIGINS = env.list("DJANGO_CSRF_TRUSTED_ORIGIN", default=[])
 
 ANTARES_KEY = env("ANTARES_KEY", default=False)
 ANTARES_SECRET = env("ANTARES_SECRET", default=False)
+ASTROCOLIBRI_SECRET = os.environ.get("ASTROCOLIBRI_SECRET", None)
 
 # Application definition
 
