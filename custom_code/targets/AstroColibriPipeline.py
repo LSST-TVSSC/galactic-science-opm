@@ -68,14 +68,9 @@ class AstroColibriPipeline:
             self.logger("success", "Targets received expected visits info.")
 
             self.logger("success", "Adding classifications...")
-            new_candidates = [
-                c
-                for c in target_candidates
-                if c["name"] in [nt.name for nt in new_targets]
-            ]
             sources, new_classifications, updated_classifications = (
-                self.classification_creator.create_classifications_from_candidates(
-                    new_candidates
+                self.classification_creator.create_classifications_for_targets(
+                    new_targets, target_candidates
                 )
             )
             self.logger(
