@@ -37,6 +37,9 @@ log-e2e:
 run-unittest:
   docker compose exec galactic-science-opm  coverage run -m pytest custom_code/tests/unit/
 
+run-unittest-astrocolibri-pipeline:
+  docker compose exec galactic-science-opm  coverage run -m pytest custom_code/tests/unit/targets/test_AstroColibriPipeline.py
+
 run-unittest-astrocolibri:
   docker compose exec galactic-science-opm  coverage run -m pytest custom_code/tests/unit/targets/test_astro_colibri_api_client.py
 
