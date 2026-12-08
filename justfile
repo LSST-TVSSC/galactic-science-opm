@@ -40,6 +40,9 @@ run-unittest:
 run-unittest-astrocolibri:
   docker compose exec galactic-science-opm  coverage run -m pytest custom_code/tests/unit/targets/test_astro_colibri_api_client.py
 
+run-unittest-classification_creator:
+  docker compose exec galactic-science-opm  coverage run -m pytest custom_code/tests/unit/classifications/test_ClassificationCreator.py
+
 run-unittest-alerce-phot-client:
   docker compose exec galactic-science-opm  coverage run -m pytest custom_code/tests/unit/photometry/test_AlercePhotometryClient.py
 

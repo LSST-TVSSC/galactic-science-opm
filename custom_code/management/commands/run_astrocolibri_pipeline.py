@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.core.management.base import BaseCommand
 
-from custom_code.catalogs.GladePlusApiClient import GladeClientApi
+from custom_code.classifications.ClassificationCreator import ClassificationCreator
 from custom_code.observations.HealpyExpectedVisitsClient import (
     HealpyExpectedVisitsClient,
 )
@@ -10,9 +10,6 @@ from custom_code.photometry.PhotometryCreator import PhotometryCreator
 from custom_code.targets.astro_colibri_api_client import AstroColibriApiClient
 from custom_code.targets.AstroColibriPipeline import AstroColibriPipeline
 from custom_code.targets.TargetCreator import TargetCreator
-from custom_code.variability.VizierVariabilityFlagsClient import (
-    VizierVariabilityFlagsClient,
-)
 
 
 class Command(BaseCommand):
@@ -38,11 +35,10 @@ class Command(BaseCommand):
         pipeline = AstroColibriPipeline(
             target_api_client=AstroColibriApiClient(astro_colibri_api_token),
             target_creator=TargetCreator(),
-            glade_api_client=GladeClientApi(),
             visits_checker=HealpyExpectedVisitsClient(),
-            variability_checker=VizierVariabilityFlagsClient(),
             photometry_fetcher=AlercePhotometryClient(),
             photometry_creator=PhotometryCreator(),
+            classification_creator=ClassificationCreator(),
             logger=logger,
         )
 

@@ -3,20 +3,18 @@ class AstroColibriPipeline:
         self,
         target_api_client,
         target_creator,
-        glade_api_client,
         visits_checker,
-        variability_checker,
         photometry_fetcher,
         photometry_creator,
+        classification_creator,
         logger,
     ):
         self.target_api_client = target_api_client
         self.target_creator = target_creator
-        self.glade_api_client = glade_api_client
         self.visits_api_client = visits_checker
-        self.variability_api_client = variability_checker
         self.photometry_api_client = photometry_fetcher
         self.photometry_creator = photometry_creator
+        self.classification_creator = classification_creator
         self.logger = logger
 
     def run(
@@ -62,15 +60,6 @@ class AstroColibriPipeline:
             self.target_creator.make_targets_public(new_targets)
             self.logger("success", "Targets are now public.")
 
-            self.logger("success", "Fetching glade info...")
-            glade_info = self.glade_api_client.check_glade_plus_for_targets(new_targets)
-
-            if glade_info is None:
-                self.logger("error", "No glade info to process.")
-            else:
-                self.target_creator.update_known_extragalactic(new_targets, glade_info)
-                self.logger("success", "Targets received glade info.")
-
             visits_info = self.visits_api_client.get_expected_visits_for_targets(
                 new_targets
             )
@@ -78,19 +67,22 @@ class AstroColibriPipeline:
             self.target_creator.update_expected_visits(new_targets, visits_info)
             self.logger("success", "Targets received expected visits info.")
 
-            self.logger("success", "Fetching variability flags...")
-            variability_info = (
-                self.variability_api_client.get_variability_info_for_targets(
-                    new_targets
+            self.logger("success", "Adding classifications...")
+            new_candidates = [
+                c
+                for c in target_candidates
+                if c["name"] in [nt.name for nt in new_targets]
+            ]
+            sources, new_classifications, updated_classifications = (
+                self.classification_creator.create_classifications_from_candidates(
+                    new_candidates
                 )
             )
-            if variability_info is None:
-                self.logger("error", "No variability info to process.")
-            else:
-                self.target_creator.update_known_variability(
-                    new_targets, variability_info
-                )
-                self.logger("success", "Targets received variability info.")
+            self.logger(
+                "success",
+                f"Added {len(sources)} sources, created {len(new_classifications)} classifications, "
+                + f"updated {len(updated_classifications)} classifications.",
+            )
 
         targets_needing_photometry = new_targets
 
