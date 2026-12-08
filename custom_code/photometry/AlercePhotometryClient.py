@@ -76,10 +76,6 @@ class AlercePhotometryClient(PhotometryApiClient):
                     source="ALERCE",
                 )
                 results.append(candidate)
-            else:
-                print(
-                    f"photometry for target {target_name} does not satisfy conditions. Skipping"
-                )
 
         # iterate over forced and make candidates
         for i, row in forced_photometry.iterrows():
@@ -96,10 +92,6 @@ class AlercePhotometryClient(PhotometryApiClient):
                     source="ALERCE",
                 )
                 results.append(candidate)
-            else:
-                print(
-                    f"forced photometry for target {target_name} does not satisfy conditions. Skipping"
-                )
         return results, None
 
     def _process_photometry_lsst(self, target_name):

@@ -5,7 +5,7 @@ from typing import Any
 
 import requests
 
-from custom_code.targets.target_types import TargetCandidate
+from custom_code.targets.target_types import ClassificationInformation, TargetCandidate
 from custom_code.targets.TargetApiClient import TargetApiClient
 
 
@@ -29,6 +29,12 @@ class AstroColibriApiClient(TargetApiClient):
             date_max = datetime.now(timezone.utc).replace(
                 hour=0, minute=0, second=0, microsecond=0
             )
+
+        # mkistner: There is no version of the classifier used here, so
+        # we use the timestamp of the day of the fetch
+        timestamp_as_classifier_version = datetime.now(timezone.utc).replace(
+            hour=0, minute=0, second=0, microsecond=0
+        )
 
         date_min = date_max - timedelta(days=since_n_days)
         date_min = date_min.isoformat()
@@ -71,6 +77,16 @@ class AstroColibriApiClient(TargetApiClient):
                     _, _, _, id = name.strip().split("-")
                     name = f"LSST_{id}"
 
+                classification = None
+                if event["classification"] != "":
+                    classification: ClassificationInformation = {
+                        "class_name": event["classification"],
+                        "classification_origin": "astroCOLIBRI",
+                        "classifier_name": event["broker"],
+                        "classifier_version": str(timestamp_as_classifier_version),
+                        "probability": -1,
+                    }
+
                 results.append(
                     {
                         "name": name,
@@ -79,6 +95,7 @@ class AstroColibriApiClient(TargetApiClient):
                         "known_aliases": [],
                         "lightcurve": [],
                         "survey": possible_survey,
+                        "classification": classification,
                     }
                 )
         except Exception as e:

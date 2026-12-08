@@ -18,7 +18,7 @@ def instance_to_field_dict(instance, fields):
 
 
 # testing helper not written by claude
-def assert_instances_match(expected, actual, fields_to_extract, key_to_match):
+def assert_instances_match(expected, actual, fields_to_extract, key_to_match=None):
     indices_of_found_elements = []
     for e in expected:
         # loop over all actual

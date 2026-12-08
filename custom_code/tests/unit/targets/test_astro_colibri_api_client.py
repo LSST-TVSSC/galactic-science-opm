@@ -54,6 +54,9 @@ class TestAstroColibriApiClient(TransactionTestCase):
                             "discoverer_internal_name": e["name"],
                             "ra": e["ra"],
                             "dec": e["dec"],
+                            "classification": "CV",
+                            "broker": "some-broker",
+                            "timestamp": 123456789.0,
                         }
                         for e in EXPECTED_DATA
                     ]
@@ -62,14 +65,114 @@ class TestAstroColibriApiClient(TransactionTestCase):
 
             astrocolibri_api_client = AstroColibriApiClient(api_token=API_TOKEN)
             # WHEN the testee is called
-            actual_result = astrocolibri_api_client.fetch_potential_targets(
-                survey=SURVEY,
-                class_name=CLASS_NAME,
-                since_n_days=DAYS,
-                start_date=START_DATE,
+            actual_result_results, actual_result_error = (
+                astrocolibri_api_client.fetch_potential_targets(
+                    survey=SURVEY,
+                    class_name=CLASS_NAME,
+                    since_n_days=DAYS,
+                    start_date=START_DATE,
+                )
             )
+
+            timestamp_as_classifier_version = datetime.now(timezone.utc).replace(
+                hour=0, minute=0, second=0, microsecond=0
+            )
+            EXPECTED_DATA_WITH_CLASSIFICATION = [
+                {
+                    **c,
+                    "classification": {
+                        "class_name": "CV",
+                        "classification_origin": "astroCOLIBRI",
+                        "classifier_name": "some-broker",
+                        "classifier_version": str(timestamp_as_classifier_version),
+                        "probability": -1,
+                    },
+                }
+                for c in EXPECTED_DATA
+            ]
             # THEN the results should match the expected results
-            self.assertEqual(actual_result, (EXPECTED_DATA, None))
+            self.assertListEqual(
+                actual_result_results, EXPECTED_DATA_WITH_CLASSIFICATION
+            )
+            self.assertEqual(actual_result_error, None)
+            # AND the third party API should be called correctly
+            for i, call_args in enumerate(mocked.call_args_list):
+                self.assertEqual(
+                    call_args.args[0], "https://astro-colibri.science/latest_transients"
+                )
+                self.assertDictEqual(
+                    json.loads(call_args.kwargs["data"]),
+                    {
+                        "uid": API_TOKEN,
+                        "filter": {
+                            "type": "FieldSpecification",
+                            "field": "observatory",
+                            "value": "",
+                            "operation": "!=",
+                            "typeField": "string",
+                        },
+                        "time_range": {
+                            "max": START_DATE.isoformat(),
+                            "min": (START_DATE - timedelta(days=DAYS)).isoformat(),
+                        },
+                    },
+                )
+
+    def test_should_convert_results_to_candidate_list_with_discoverer_no_classification(
+        self,
+    ):
+        START_DATE = datetime.now(timezone.utc).replace(
+            hour=0, minute=0, second=0, microsecond=0
+        )
+        SURVEY = "ztf"
+        CLASS_NAME = "Microlensing"
+        DAYS = 2
+        API_TOKEN = "foo"
+
+        # GIVEN an astrocolibri response that serves valid results
+        with mock.patch(
+            "custom_code.targets.astro_colibri_api_client.requests.post",
+        ) as mocked:
+            mocked.side_effect = make_requests_mock(
+                "https://astro-colibri.science/latest_transients",
+                {
+                    "voevents": [
+                        {
+                            "discoverer_internal_name": e["name"],
+                            "ra": e["ra"],
+                            "dec": e["dec"],
+                            "classification": "",
+                            "broker": "some-broker",
+                            "timestamp": 123456789.0,
+                        }
+                        for e in EXPECTED_DATA
+                    ]
+                },
+            )
+
+            astrocolibri_api_client = AstroColibriApiClient(api_token=API_TOKEN)
+            # WHEN the testee is called
+            actual_result_results, actual_result_error = (
+                astrocolibri_api_client.fetch_potential_targets(
+                    survey=SURVEY,
+                    class_name=CLASS_NAME,
+                    since_n_days=DAYS,
+                    start_date=START_DATE,
+                )
+            )
+
+            EXPECTED_DATA_WITH_CLASSIFICATION = [
+                {
+                    **c,
+                    "classification": None,
+                }
+                for c in EXPECTED_DATA
+            ]
+            # THEN the results should match the expected results
+            self.assertListEqual(
+                actual_result_results, EXPECTED_DATA_WITH_CLASSIFICATION
+            )
+            self.assertEqual(actual_result_error, None)
             # AND the third party API should be called correctly
             for i, call_args in enumerate(mocked.call_args_list):
                 self.assertEqual(
@@ -171,6 +274,9 @@ class TestAstroColibriApiClient(TransactionTestCase):
                             "identifier": e["name"],
                             "ra": e["ra"],
                             "dec": e["dec"],
+                            "classification": "CV",
+                            "broker": "some-broker",
+                            "timestamp": 123456789.0,
                         }
                         for e in EXPECTED_DATA
                     ]
@@ -186,7 +292,23 @@ class TestAstroColibriApiClient(TransactionTestCase):
                 start_date=START_DATE,
             )
             # THEN the results should match the expected results
-            self.assertEqual(actual_result, (EXPECTED_DATA, None))
+            timestamp_as_classifier_version = datetime.now(timezone.utc).replace(
+                hour=0, minute=0, second=0, microsecond=0
+            )
+            EXPECTED_DATA_WITH_CLASSIFICATION = [
+                {
+                    **c,
+                    "classification": {
+                        "class_name": "CV",
+                        "classification_origin": "astroCOLIBRI",
+                        "classifier_name": "some-broker",
+                        "classifier_version": str(timestamp_as_classifier_version),
+                        "probability": -1,
+                    },
+                }
+                for c in EXPECTED_DATA
+            ]
+            self.assertEqual(actual_result, (EXPECTED_DATA_WITH_CLASSIFICATION, None))
             # AND the third party API should be called correctly
             for i, call_args in enumerate(mocked.call_args_list):
                 self.assertEqual(
@@ -233,6 +355,9 @@ class TestAstroColibriApiClient(TransactionTestCase):
                             "discoverer_internal_name": f"LSST-AP-DO-{(e['name']).replace('ZTF', '')}",
                             "ra": e["ra"],
                             "dec": e["dec"],
+                            "classification": "CV",
+                            "broker": "some-broker",
+                            "timestamp": 123456789.0,
                         }
                         for e in EXPECTED_DATA
                     ]
@@ -248,15 +373,27 @@ class TestAstroColibriApiClient(TransactionTestCase):
                 start_date=START_DATE,
             )
             # THEN the results should match the expected results
-            LSSTized_EXPECTED_DATA = [
+            timestamp_as_classifier_version = datetime.now(timezone.utc).replace(
+                hour=0, minute=0, second=0, microsecond=0
+            )
+            EXPECTED_DATA_WITH_CLASSIFICATION_LSST = [
                 {
-                    **t,
-                    "name": f"LSST_{(t['name']).replace('ZTF', '')}",
+                    **c,
+                    "name": f"LSST_{(c['name']).replace('ZTF', '')}",
                     "survey": "lsst",
+                    "classification": {
+                        "class_name": "CV",
+                        "classification_origin": "astroCOLIBRI",
+                        "classifier_name": "some-broker",
+                        "classifier_version": str(timestamp_as_classifier_version),
+                        "probability": -1,
+                    },
                 }
-                for t in EXPECTED_DATA
+                for c in EXPECTED_DATA
             ]
-            self.assertEqual(actual_result, (LSSTized_EXPECTED_DATA, None))
+            self.assertEqual(
+                actual_result, (EXPECTED_DATA_WITH_CLASSIFICATION_LSST, None)
+            )
             # AND the third party API should be called correctly
             for i, call_args in enumerate(mocked.call_args_list):
                 self.assertEqual(
